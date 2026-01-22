@@ -44,3 +44,28 @@ captures/
 node_modules/
 platforms/
 plugins/
+
+# Angular/Ionic build outputs
+www/
+dist/
+.angular/
+.sass-cache/
+.ionic/
+
+# Capacitor
+ios/
+android/
+.capacitor/
+
+# IDE
+.vscode/
+.DS_Store
+
+# Misc
+npm-debug.log
+*.log
+*.tmp
+*.swp
+
+# Test coverage
+coverage/

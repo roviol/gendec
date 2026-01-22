@@ -1,4 +1,7 @@
 {
-  "name": "Fracción Generatriz",
-  "app_id": ""
+  "name": "gendec",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
 }

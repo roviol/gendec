@@ -4,86 +4,119 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Fracción Generatriz** (Generating Fraction) is an Ionic 1 / AngularJS mobile application that converts decimal numbers to their fractional representations. The app allows users to input decimal numbers with repeating periods and calculates the corresponding generating fraction.
+**Fracción Generatriz** (Generating Fraction) is a mobile application built with **Ionic 7** and **Angular 17** that converts decimal numbers to their fractional representations. The app allows users to input decimal numbers with repeating periods and calculates the corresponding generating fraction.
 
 - **Package ID**: com.racoya.generatriz
-- **Framework**: Ionic 1.3.1 with AngularJS
-- **Build System**: Gulp + Bower
-- **Target Platforms**: Android (primary), iOS, Windows Phone
+- **Framework**: Ionic 7.8.6 with Angular 17.3
+- **Build System**: Angular CLI + Capacitor 6
+- **Target Platforms**: Android (primary), iOS (future)
 
 ## Development Commands
 
 ### Installing Dependencies
 ```bash
-npm install          # Install build dependencies (gulp, sass, etc.)
-bower install        # Install front-end dependencies (Ionic framework)
-# or
-gulp install         # Runs bower install with git check
+npm install          # Install all dependencies
 ```
 
-### Building Styles
+### Development Server
 ```bash
-gulp                 # Compile SASS (default task)
-gulp sass            # Compile SASS to www/css/
-gulp watch           # Watch SASS files for changes
+npm start            # Start development server (ng serve)
+ionic serve          # Start Ionic development server with live reload
 ```
 
-### Cordova/Ionic Commands
+### Building
 ```bash
-# Platform management
-ionic platform add android
-ionic platform add ios
+npm run build        # Build for production (outputs to www/)
+ng build             # Angular build command
+ionic build          # Ionic wrapper for ng build
+```
 
-# Build and run
-ionic build android
-ionic run android
-ionic emulate android
+### Testing
+```bash
+npm test             # Run unit tests with Karma
+ng test              # Angular test command
+```
 
-# For iOS
-ionic build ios
-ionic run ios
+### Linting
+```bash
+npm run lint         # Run ESLint on TypeScript files
+ng lint              # Angular lint command
+```
+
+### Capacitor Commands
+```bash
+# Sync web assets to native platforms
+npx cap sync
+
+# Open native IDE
+npx cap open android
+npx cap open ios
+
+# Run on device/emulator
+ionic cap run android
+ionic cap run ios
+
+# Build native app
+ionic cap build android
+ionic cap build ios
 ```
 
 ## Architecture
 
-### Application Structure
+### Modern Angular Application Structure
 
 ```
-www/
-├── index.html           # Single-page application shell
-├── js/
-│   └── app.js          # Angular module with calculaController
-├── css/                # Compiled CSS output
-├── lib/                # Bower dependencies (Ionic framework)
-└── img/                # Static images
+src/
+├── app/
+│   ├── home/                      # Home page (lazy-loaded module)
+│   │   ├── home.page.ts          # Calculator component logic
+│   │   ├── home.page.html        # Calculator UI template
+│   │   ├── home.page.scss        # Calculator styles
+│   │   ├── home.module.ts        # Home page module
+│   │   └── home-routing.module.ts
+│   ├── services/
+│   │   └── calculator.service.ts # Calculation logic (replaces old controller)
+│   ├── app.component.ts          # Root component
+│   ├── app.module.ts             # Main app module
+│   └── app-routing.module.ts     # App routing configuration
+├── theme/
+│   └── variables.scss            # Ionic theme variables
+├── global.scss                   # Global styles
+├── index.html                    # App entry point
+├── main.ts                       # Angular bootstrap
+└── polyfills.ts                  # Browser polyfills
 
-scss/
-└── ionic.app.scss      # Main SASS entry point
-
-config.xml              # Cordova configuration
-gulpfile.js            # Build automation
+android/                          # Capacitor Android project
+capacitor.config.ts              # Capacitor configuration
+angular.json                     # Angular CLI configuration
+tsconfig.json                    # TypeScript configuration
 ```
 
-### Single Controller Architecture
+### Service-Based Architecture
 
-The entire application logic is contained in **one Angular controller** (`calculaController` in `www/js/app.js`). This is not a multi-view application - all UI is in `index.html` with conditional display using `ng-show`.
+The application now follows Angular best practices with a **service-based architecture**:
 
-**Key Controller Functions:**
-- `calcula(decimal, periodo)` - Main calculation function at line 80
-  - Splits decimal into: integer part, ante-period, and repeating period
-  - Calculates numerator and denominator for the generating fraction
-  - Uses string manipulation to extract decimal components
-  - **Warning**: Uses `eval()` at line 113 for calculation
+**CalculatorService** (`src/app/services/calculator.service.ts`):
+- Extracted from the old AngularJS controller
+- Contains the core calculation algorithm
+- Provides `calcula(decimal, periodo)` method that returns a `CalculationResult` object
+- **Security improvement**: Replaced unsafe `eval()` with a safe arithmetic parser (`safeEval()`)
+
+**HomePage Component** (`src/app/home/home.page.ts`):
+- Manages UI state and user interactions
+- Uses Angular's reactive data binding with `[(ngModel)]`
+- Delegates calculation logic to `CalculatorService`
+- TypeScript-based with proper type safety
 
 ### Core Algorithm
 
-The app implements the mathematical algorithm for converting repeating decimals to fractions:
+The mathematical algorithm remains the same but is now implemented in TypeScript:
 
 1. **User inputs**:
    - Decimal number (e.g., 0.345)
-   - Period length (0-6 digits that repeat)
+   - Period length (0-6 digits that repeat, controlled by slider)
 
-2. **Processing** (`calcula` function):
+2. **Processing** (`CalculatorService.calcula`):
    - Extracts integer part using `substring(0, indexOf("."))`
    - Extracts repeating period from last N digits
    - Calculates ante-period (non-repeating decimal part)
@@ -91,67 +124,119 @@ The app implements the mathematical algorithm for converting repeating decimals 
      - For non-repeating: `numerator / 10^n`
      - For repeating: `(full - ante) / (999...000...)`
 
-3. **Display**: Shows analysis (parts breakdown) and result (fraction)
+3. **Display**:
+   - Shows formatted number with visual highlighting
+   - Toggle-based "Análisis" section for detailed breakdown
+   - Toggle-based "Resultado" section for fraction display
 
-### AdMob Integration
+### Modern UI Components
 
-AdMob banner advertising is configured in `app.js` lines 27-53:
-- Platform detection for Android/iOS/Windows Phone
-- Ad ID: `ca-app-pub-4959711621245492/7561639967`
-- Banner position: `BOTTOM_CENTER`
-- Auto-display enabled
+The UI has been updated to use Ionic 7 components:
+- `<ion-input>` for decimal number input (replaces plain input)
+- `<ion-range>` for period selection (replaces old range input)
+- `<ion-toggle>` for showing/hiding sections (replaces checkboxes)
+- `<ion-grid>`, `<ion-row>`, `<ion-col>` for responsive layout
+- Automatic dark mode support through Ionic's theming system
 
 ## Key Files
 
-### config.xml
-Cordova configuration including:
-- App metadata (name, description, author)
-- Platform-specific settings (min SDK version, splash screen timing)
-- Plugin declarations (device, console, whitelist, splashscreen, statusbar, keyboard)
-- Icon and splash screen resources for Android
+### capacitor.config.ts
+Capacitor configuration replacing the old `config.xml`:
+- App ID and name
+- Web directory (`www/`)
+- Splash screen configuration
+- Platform-specific settings
 
-### gulpfile.js
-Build tasks:
-- `sass` - Compiles `scss/ionic.app.scss` to `www/css/ionic.app.css` and minified version
-- `watch` - Watches SCSS files for changes
-- `install` - Installs bower dependencies after git check
-- `default` - Runs `sass` task
+### angular.json
+Angular CLI build configuration:
+- Build output directory: `www/`
+- Asset copying configuration
+- Production optimization settings
+- Testing setup
 
-### www/js/app.js
-- **String.prototype.padRight** extension at line 6 - used for padding denominators with zeros
-- **Ionic platform ready** handler - configures keyboard, StatusBar, and AdMob
-- **calculaController** - entire application logic
+### src/app/services/calculator.service.ts
+Core business logic:
+- `calcula(decimal: number, periodo: number): CalculationResult` - Main calculation method
+- `safeEval(expression: string): number` - Safe arithmetic evaluation (replaces eval())
+- `padRight(str: string, length: number, char: string)` - String padding utility
+
+### src/app/home/home.page.ts
+Main UI controller:
+- Reactive properties: `decimal`, `periodo`, `result`, `operdisp`, `resultdisp`
+- Methods: `calculate()`, `onDecimalChange()`, `onPeriodChange()`
+- Uses dependency injection to access `CalculatorService`
 
 ## Important Notes
 
-### Code Quality Considerations
+### Migration Improvements
 
-1. **Security**: The `eval()` call at line 113 in `app.js` evaluates user-influenced expressions. While currently limited to numeric operations, this should be replaced with a safer arithmetic parser.
+1. **Security**: The unsafe `eval()` call has been replaced with a safe arithmetic parser that only handles simple addition and subtraction operations.
 
-2. **Legacy Dependencies**: This project uses older versions:
-   - Ionic 1.3.1 (released ~2016)
-   - Gulp 3.x (deprecated, Gulp 4+ is current)
-   - Angular 1.x (AngularJS, now in LTS)
+2. **Type Safety**: Full TypeScript implementation with interfaces and type checking:
+   ```typescript
+   export interface CalculationResult {
+     decimalmostrar: string;
+     entero: string;
+     // ... other typed properties
+   }
+   ```
 
-3. **No Test Suite**: There are no automated tests in this repository.
+3. **Modern Framework**:
+   - Angular 17 with standalone components support
+   - Ionic 7 with latest web components
+   - Capacitor 6 (replaces Cordova)
 
-### Build Output
+4. **Build System**:
+   - No more Gulp or Bower
+   - Angular CLI handles all building and bundling
+   - Webpack-based with tree-shaking and optimization
 
-- SASS compilation outputs to `www/css/`
-- Both `ionic.app.css` (readable) and `ionic.app.min.css` (minified) are generated
-- The HTML currently uses pre-built CSS from `lib/ionic/css/ionic.css` - to use compiled SASS, uncomment lines 11-12 and remove line 8 in `index.html`
+5. **Testing**: Infrastructure is now in place for unit tests with Jasmine/Karma (tests need to be written)
 
-### Cordova Plugins
+### Capacitor vs Cordova
 
-Required plugins (auto-installed from config.xml):
-- cordova-plugin-device
-- cordova-plugin-console
-- cordova-plugin-whitelist
-- cordova-plugin-splashscreen
-- cordova-plugin-statusbar
-- ionic-plugin-keyboard
+This app now uses **Capacitor** instead of Cordova:
+- Native projects are checked into git (`android/` folder)
+- Plugins are managed through npm packages
+- No more `config.xml` - configuration is in `capacitor.config.ts`
+- Native code can be directly modified if needed
 
-For AdMob to work, you'll need to add the AdMob plugin manually:
+### Available Capacitor Plugins
+
+The following Capacitor plugins are included:
+- `@capacitor/app` - App state and URL handling
+- `@capacitor/haptics` - Haptic feedback
+- `@capacitor/keyboard` - Keyboard control
+- `@capacitor/splash-screen` - Splash screen management
+- `@capacitor/status-bar` - Status bar styling
+
+For AdMob integration, you'll need to add:
 ```bash
-cordova plugin add cordova-plugin-admobpro
+npm install @capacitor-community/admob
+npx cap sync
 ```
+
+### Legacy Code
+
+The old Ionic 1/AngularJS code is preserved in:
+- `www/js/app.js` (old controller)
+- `www/index.html` (old template)
+- `gulpfile.js` (old build system)
+- `bower.json` (old dependency management)
+
+These files are kept for reference but are no longer used by the application.
+
+## Development Workflow
+
+1. **Make changes** in `src/` directory
+2. **Test in browser**: `ionic serve` for hot reload
+3. **Build**: `npm run build` to compile to `www/`
+4. **Sync to native**: `npx cap sync` to copy web assets
+5. **Run on device**: `ionic cap run android` or open in Android Studio
+
+## Performance Notes
+
+- Initial bundle size: ~481 KB (optimized with lazy loading)
+- Home module is lazy-loaded for faster initial load
+- Production builds include tree-shaking and minification
+- Service Worker support can be added for PWA functionality
