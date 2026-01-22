@@ -1,0 +1,60 @@
+.calculator-container {
+  padding: 16px;
+}
+
+.decimal-input {
+  margin-bottom: 16px;
+  --background: transparent;
+}
+
+.decimal-input-field {
+  font-size: x-large;
+  text-align: center;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+.period-slider {
+  margin-bottom: 16px;
+  --background: transparent;
+}
+
+.number-display {
+  font-size: large;
+  text-align: center;
+  padding: 12px 0;
+
+  ins {
+    text-decoration: underline;
+    color: var(--ion-color-primary);
+  }
+
+  mark {
+    background-color: var(--ion-color-warning);
+    padding: 2px 4px;
+    border-radius: 3px;
+  }
+}
+
+.toggle-section {
+  margin: 16px 0 8px 0;
+  background: transparent;
+}
+
+.analysis-section,
+.result-section {
+  padding: 0 8px;
+
+  ion-row {
+    border-bottom: 1px solid var(--ion-color-light-shade);
+    padding: 8px 0;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.fraction-display {
+  font-size: x-large;
+}

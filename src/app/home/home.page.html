@@ -1,0 +1,101 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>
+      Fracción Generatriz
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="calculator-container">
+
+    <!-- Input para el número decimal -->
+    <ion-item lines="none" class="decimal-input">
+      <ion-input
+        type="number"
+        [(ngModel)]="decimal"
+        (ngModelChange)="onDecimalChange()"
+        placeholder="Ingrese el número decimal hasta el periodo sin repetirlo"
+        step="0.001"
+        class="decimal-input-field">
+      </ion-input>
+    </ion-item>
+
+    <!-- Slider para el periodo -->
+    <ion-item lines="none" class="period-slider">
+      <ion-range
+        [(ngModel)]="periodo"
+        (ngModelChange)="onPeriodChange()"
+        min="0"
+        max="6"
+        pin="true"
+        color="primary">
+        <ion-label slot="end">{{periodo}}</ion-label>
+      </ion-range>
+    </ion-item>
+
+    <!-- Display del número -->
+    <ion-item lines="none" *ngIf="result">
+      <ion-label class="ion-text-wrap">
+        <div class="number-display">
+          <strong>{{ result.entero }}</strong><ins>{{ result.anteperiodo }}</ins><mark>{{ result.periodorep }}</mark>{{ result.periodorep }}{{ result.periodorep }}{{result.final}}
+        </div>
+      </ion-label>
+    </ion-item>
+
+    <!-- Toggle para Análisis -->
+    <ion-list class="toggle-section">
+      <ion-item>
+        <ion-label><strong>Análisis</strong></ion-label>
+        <ion-toggle [(ngModel)]="operdisp" slot="end" color="primary"></ion-toggle>
+      </ion-item>
+    </ion-list>
+
+    <!-- Sección de Análisis -->
+    <div *ngIf="operdisp && result" class="analysis-section">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6">Parte entera</ion-col>
+          <ion-col size="6">{{ result.entero }}</ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="6">Anteperiodo</ion-col>
+          <ion-col size="6">{{ result.anteperiodo }}</ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="6">Periodo</ion-col>
+          <ion-col size="6">{{ result.periodorep }}</ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+
+    <!-- Toggle para Resultado -->
+    <ion-list class="toggle-section">
+      <ion-item>
+        <ion-label><strong>Resultado</strong></ion-label>
+        <ion-toggle [(ngModel)]="resultdisp" slot="end" color="primary"></ion-toggle>
+      </ion-item>
+    </ion-list>
+
+    <!-- Sección de Resultado -->
+    <div *ngIf="resultdisp && result" class="result-section">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="4">Numerador</ion-col>
+          <ion-col size="4">{{ result.numeradorC }}</ion-col>
+          <ion-col size="4" class="fraction-display">
+            <strong><u>{{ result.resultado }}</u></strong>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="4">Denominador</ion-col>
+          <ion-col size="4">&nbsp;</ion-col>
+          <ion-col size="4" class="fraction-display">
+            <strong>{{ result.denominadorC }}</strong>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+
+  </div>
+</ion-content>
